@@ -13,19 +13,17 @@ class Program
         Console.OutputEncoding = Encoding.UTF8;
         while (true)
         {
-            Console.WriteLine("\nСетевое лобби");
+            Console.WriteLine("\nСетевой симулятор | Лобби и бой");
             Console.WriteLine("1  Создать сетевую игру");
             Console.WriteLine("2  Подключиться к серверу");
-            Console.WriteLine("4  Запустить отдельный сервер");
             Console.WriteLine("3  Тренировка стрельбы");
+            Console.WriteLine("4  Запустить отдельный сервер");
+            Console.WriteLine("5  Проверить перезарядку и урон");
             Console.WriteLine("0  Выход");
             try
             {
                 switch (Console.ReadLine()?.Trim())
                 {
-                    case "4":
-                        await DedicatedServer();
-                        break;
                     case "1":
                         await Host();
                         break;
@@ -34,6 +32,12 @@ class Program
                         break;
                     case "3":
                         Training.Run();
+                        break;
+                    case "4":
+                        await DedicatedServer();
+                        break;
+                    case "5":
+                        CheckShots();
                         break;
                     case "0":
                     case null: return;
@@ -69,5 +73,16 @@ class Program
             stop.Cancel();
             await server;
         }
+    }
+
+    static void CheckShots()
+    {
+        var gun = new WeaponSystem(2, 50);
+        Console.WriteLine("Проверка по игровому времени. Прочность цели 100.");
+        Console.WriteLine("0 с  " + gun.TryShoot(0, true));
+        Console.WriteLine("1 с  " + gun.TryShoot(1, true));
+        Console.WriteLine("2 с  " + gun.TryShoot(2, false));
+        Console.WriteLine("4 с  " + gun.TryShoot(4, true, true));
+        Console.WriteLine("6 с  " + gun.TryShoot(6, true));
     }
 }
