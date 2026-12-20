@@ -2,6 +2,8 @@
 
 [Тест-кейсы Шахворостова](manual/test-cases/shakhvorostov.md) · [Сквозной сценарий](manual/test-cases/e2e.md) · [Данные](manual/test-data/setup.md) · [Покрытие](manual/README.md) · [Журнал 01](manual/test-results/shakhvorostov-run-01.md)
 
+[Пошаговая проверка ИИ-агентом](manual/test-results/agent-run-01.md) · [Фрагменты консоли](manual/test-results/console-01.md)
+
 [Предварительная программная проверка](manual/test-results/precheck.md) · [Форма ручного журнала](manual/journal.html)
 
 Для работы с формой откройте локальный файл в браузере. Внесите наблюдения и сохраните Markdown. Проверьте выгрузку перед переносом в журнал 01.
