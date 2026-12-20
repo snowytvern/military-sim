@@ -4,9 +4,11 @@ using System.Text;
 
 namespace WeaponSystemModule
 {
-    class Program
+    class Training
     {
-        static void Main()
+        static void Main() => Run();
+
+        public static void Run()
         {
             Console.OutputEncoding = Encoding.UTF8;
             WeaponSystem gun = new WeaponSystem(reloadTime: 2.0f, baseDamage: 50);
@@ -18,7 +20,7 @@ namespace WeaponSystemModule
             while (gun.TargetHealth > 0)
             {
                 Console.Write("> ");
-                string line = Console.ReadLine();
+                var line = Console.ReadLine();
                 if (string.IsNullOrWhiteSpace(line))
                     break;
 

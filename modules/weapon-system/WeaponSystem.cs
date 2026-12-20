@@ -2,13 +2,32 @@ using System;
 
 namespace WeaponSystemModule
 {
+    public class Target
+    {
+        public int Health { get; private set; }
+
+        public Target(int health = 100)
+        {
+            if (health <= 0) throw new ArgumentOutOfRangeException(nameof(health));
+            Health = health;
+        }
+
+        internal int Hit(int damage)
+        {
+            int applied = Math.Min(Health, damage);
+            Health -= applied;
+            return applied;
+        }
+    }
+
     public class WeaponSystem
     {
         private readonly float reloadTime;
         private readonly int baseDamage;
         private float lastShotTime;
 
-        public int TargetHealth { get; private set; }
+        private readonly Target trainingTarget;
+        public int TargetHealth => trainingTarget.Health;
 
         public WeaponSystem(float reloadTime, int baseDamage, int targetHealth = 100)
         {
@@ -21,11 +40,16 @@ namespace WeaponSystemModule
 
             this.reloadTime = reloadTime;
             this.baseDamage = baseDamage;
-            TargetHealth = targetHealth;
+            trainingTarget = new Target(targetHealth);
             lastShotTime = -reloadTime; // Первый выстрел разрешён с нулевой секунды.
         }
 
         public string TryShoot(float currentTime, bool isHit, bool isAlly = false)
+        {
+            return ShootAt(currentTime, trainingTarget, isHit, isAlly);
+        }
+
+        public string ShootAt(float currentTime, Target target, bool isHit = true, bool isAlly = false)
         {
             if (float.IsNaN(currentTime) || float.IsInfinity(currentTime) || currentTime < 0)
                 return "Ошибка: введите неотрицательное время в секундах.";
@@ -33,7 +57,7 @@ namespace WeaponSystemModule
                 return "Ошибка: время раньше предыдущего выстрела.";
             if (isAlly && !isHit)
                 return "Ошибка: промах и попадание в союзника несовместимы.";
-            if (TargetHealth == 0)
+            if (target.Health == 0)
                 return "Цель уже разрушена.";
             if (currentTime < lastShotTime + reloadTime)
                 return "Орудие перезаряжается!";
@@ -45,12 +69,11 @@ namespace WeaponSystemModule
             if (isAlly)
                 return "Это союзник! Урон не нанесён.";
 
-            int damage = Math.Min(baseDamage, TargetHealth);
-            TargetHealth -= damage;
-            if (TargetHealth == 0)
+            int damage = target.Hit(baseDamage);
+            if (target.Health == 0)
                 return $"Попадание! Урон: {damage}. Цель разрушена.";
 
-            return $"Попадание! Урон: {damage}. Прочность цели: {TargetHealth}.";
+            return $"Попадание! Урон: {damage}. Прочность цели: {target.Health}.";
         }
     }
 }

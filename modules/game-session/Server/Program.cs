@@ -42,18 +42,19 @@ public class Player
     public void Close() => outgoing.Writer.TryComplete();
 }
 
-class Program
+class GameServer
 {
-    private static readonly LobbyServer lobby = new LobbyServer();
-    private static readonly object gate = new object();
-    private static readonly SemaphoreSlim connections = new SemaphoreSlim(100);
+    private readonly LobbyServer lobby = new LobbyServer();
+    private readonly object gate = new object();
+    private readonly SemaphoreSlim connections = new SemaphoreSlim(100);
 
-    static async Task Serve(TcpClient socket)
+    async Task Serve(TcpClient socket, CancellationToken stop)
     {
         var player = new Player(socket);
         Task sender = Task.CompletedTask;
         try
         {
+            using var registration = stop.Register(socket.Dispose);
             socket.NoDelay = true;
             // TCP проверяет, доступен ли игрок при обрыве сети без команды выхода.
             socket.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);
@@ -72,7 +73,7 @@ class Program
                                    ex is ObjectDisposedException || ex is InvalidDataException ||
                                    ex is DecoderFallbackException)
         {
-            Console.WriteLine("Соединение прервано: " + ex.Message);
+            if (!stop.IsCancellationRequested) Console.WriteLine("Соединение прервано: " + ex.Message);
         }
         finally
         {
@@ -85,6 +86,12 @@ class Program
     }
 
     static async Task Main()
+    {
+        try { await new GameServer().Run(CancellationToken.None); }
+        catch (SocketException ex) { Console.WriteLine("Порт недоступен. " + ex.Message); }
+    }
+
+    public async Task Run(CancellationToken stop)
     {
         Console.OutputEncoding = Encoding.UTF8;
         var listener = new TcpListener(IPAddress.Any, Protocol.Port);
@@ -104,16 +111,12 @@ class Program
             Console.WriteLine("Ожидание подключений. Оставьте это окно открытым. Остановка: Ctrl+C.");
             while (true)
             {
-                await connections.WaitAsync();
-                TcpClient socket = await listener.AcceptTcpClientAsync();
-                _ = Serve(socket);
+                await connections.WaitAsync(stop);
+                TcpClient socket = await listener.AcceptTcpClientAsync(stop);
+                _ = Serve(socket, stop);
             }
         }
-        catch (SocketException ex)
-        {
-            Console.WriteLine($"Ошибка сервера на порту {Protocol.Port}: {ex.Message}");
-            if (!Console.IsInputRedirected) { Console.WriteLine("Нажмите Enter."); Console.ReadLine(); }
-        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
         finally { listener.Stop(); }
     }
 }

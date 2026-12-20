@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Protocol.cs" Link="Protocol.cs" />
+    <Compile Include="../../weapon-system/WeaponSystem.cs" Link="WeaponSystem.cs" />
   </ItemGroup>
 </Project>

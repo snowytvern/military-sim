@@ -11,7 +11,7 @@ public static class Protocol
         name.Length >= 1 && name.Length <= 24 &&
         name.All(c => char.IsLetterOrDigit(c) || " _-".Contains(c));
 
-    public const int Port = 5000;
+    public const int Port = 5056;
     public static readonly Encoding Utf8 = new UTF8Encoding(false, true);
 
     // Ограничиваем длину ещё во время чтения, до разбора команды.
@@ -31,4 +31,5 @@ public static class Protocol
 
 // Сервер присылает игроку актуальное состояние его комнаты после каждого события.
 public record Reply(string Message, int RoomId = 0, string Status = "",
-                    string[]? Players = null, int Capacity = 0, bool IsHost = false);
+                    string[]? Players = null, int Capacity = 0, bool IsHost = false,
+                    int[]? Slots = null, int[]? Health = null, int Self = 0);

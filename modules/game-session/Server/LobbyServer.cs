@@ -14,6 +14,14 @@ public class LobbyServer
         GameSession? room = player.Room;
         if (room != null)
         {
+            if (parts[0] == "FIRE")
+            {
+                if (parts.Length == 1) room.Fire(player, 0);
+                else if (parts.Length == 2 && int.TryParse(parts[1], out int slot) && slot > 0)
+                    room.Fire(player, slot);
+                else player.Notify("Неверный номер цели");
+                return;
+            }
             switch (command)
             {
                 case "START": room.Start(player); break;
@@ -68,7 +76,7 @@ public class LobbyServer
         GameSession? room = player.Room;
         if (room == null) return;
 
-        room.Players.Remove(player);
+        room.Remove(player);
         player.Room = null;
         player.Notify("Вы вышли из сессии");
 
@@ -81,10 +89,6 @@ public class LobbyServer
                 other.Notify("Хост вышел. Сессия закрыта.");
             }
             room.Players.Clear();
-        }
-        else
-        {
-            room.Broadcast($"Игрок {player.Name} вышел");
         }
     }
 }
