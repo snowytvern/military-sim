@@ -2,11 +2,9 @@
 
 20.12.2026 проверены 11 сценариев. Все 11 прошли, отклонений не выявлено.
 
-[Итоги](manual/test-results/shakhvorostov-run-01.md) · [Основной журнал](manual/test-results/terminal-run-01.md) · [Фрагменты консоли](manual/test-results/console-01.md)
+[Итоги](manual/test-results/shakhvorostov-run-01.md) · [Журнал проверки](manual/test-results/terminal-run-01.md) · [Фрагменты консоли](manual/test-results/console-01.md)
 
 [Тест-кейсы Шахворостова](manual/test-cases/shakhvorostov.md) · [Сквозной сценарий](manual/test-cases/e2e.md) · [Данные](manual/test-data/setup.md) · [Покрытие](manual/README.md)
-
-[Предварительная проверка скриптом](manual/test-results/precheck.md) сохранена отдельно. [Локальная форма](manual/journal.html) пригодится для новых проверок. В итог текущего прогона она не входит.
 
 # Проверка сборки ПЗ6
 
