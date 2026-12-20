@@ -1,0 +1,3 @@
+# Build outputs can remain on disk when switching between module branches.
+bin/
+obj/
