@@ -11,8 +11,7 @@ git status --short --branch
 git rev-parse HEAD
 dotnet --version
 dotnet build projects/src -c Release
-Start-Process .\projects\srcin\Release
-et9.0\MilitarySim.exe
+Start-Process ./projects/src/bin/Release/net9.0/MilitarySim.exe
 ```
 
 Повторять только последнюю команду для каждого дополнительного окна. На одном ПК использовать Enter вместо адреса (127.0.0.1), TCP 5056. Второй сервер не запускать. Никаких паролей не требуется. Имена вымышлены.
