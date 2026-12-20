@@ -13,15 +13,19 @@ class Program
         Console.OutputEncoding = Encoding.UTF8;
         while (true)
         {
-            Console.WriteLine("\nГлавное меню");
+            Console.WriteLine("\nСетевое лобби");
             Console.WriteLine("1  Создать сетевую игру");
             Console.WriteLine("2  Подключиться к серверу");
+            Console.WriteLine("4  Запустить отдельный сервер");
             Console.WriteLine("3  Тренировка стрельбы");
             Console.WriteLine("0  Выход");
             try
             {
                 switch (Console.ReadLine()?.Trim())
                 {
+                    case "4":
+                        await DedicatedServer();
+                        break;
                     case "1":
                         await Host();
                         break;
@@ -41,6 +45,17 @@ class Program
                 Console.WriteLine($"Проверьте порт {Protocol.Port}. {ex.Message}");
             }
         }
+    }
+
+    static async Task DedicatedServer()
+    {
+        using var stop = new CancellationTokenSource();
+        Task server = new GameServer().Run(stop.Token);
+        if (server.IsCompleted) { await server; return; }
+        Console.WriteLine("Enter останавливает отдельный сервер и возвращает в меню.");
+        Console.ReadLine();
+        stop.Cancel();
+        await server;
     }
 
     static async Task Host()
