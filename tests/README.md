@@ -1,3 +1,9 @@
+# ПЗ7. Ручное тестирование
+
+[Тест-кейсы Шахворостова](manual/test-cases/shakhvorostov.md) · [Сквозной сценарий](manual/test-cases/e2e.md) · [Данные](manual/test-data/setup.md) · [Покрытие](manual/README.md) · [Журнал 01](manual/test-results/shakhvorostov-run-01.md)
+
+Ниже приведена история проверки предыдущей практической работы. У ПЗ7 отдельный журнал.
+
 # Проверка сборки ПЗ6
 
 Ветка `integration/pz6`. Команда запуска — `dotnet run --project projects/src`. Для каждого игрока откройте отдельное окно. Можно использовать один ПК и адрес 127.0.0.1. При проверке Windows-сборки комната получила ID 3739.
