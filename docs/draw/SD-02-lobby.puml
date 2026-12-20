@@ -1,0 +1,61 @@
+@startuml
+title SD-02. Создание игровой сессии
+hide footbox
+skinparam sequenceMessageAlign center
+actor "Хост" as Host
+participant "Клиент хоста" as HC
+participant "Сервер" as Server
+participant "Клиент игрока" as PC
+actor "Участник" as Player
+== Создание комнаты ==
+Host -> HC: Создать сессию
+HC -> Server: CREATE · имя хоста
+Server -> Server: Выдать уникальный ID и добавить хоста
+Server -->> HC: ID, ожидание, состав 1/4
+HC -->> Host: Показать лобби и ID
+== Подключение по ID и обновление состава ==
+loop Для каждого события в лобби до старта
+opt Поступил запрос на вход
+Player -> PC: Ввести ID сессии
+PC -> Server: JOIN · ID и имя
+Server -> Server: Найти комнату и проверить места
+alt А2 · Сессия с таким ID отсутствует
+Server -->> PC: Сессия не найдена
+PC -->> Player: Вернуться в меню
+else А1 · Все четыре места заняты
+Server -->> PC: Сессия заполнена
+PC -->> Player: Вернуться в меню
+else Комната открыта, есть место и имя свободно
+Server -> Server: Добавить участника
+Server -->> HC: Обновлённый список
+HC -->> Host: Показать состав
+Server -->> PC: Состав всем участникам
+PC -->> Player: Показать лобби
+end
+end
+opt А3 · Участник покинул лобби до старта
+PC -> Server: LEAVE или разрыв связи
+Server -> Server: Удалить игрока и освободить место
+Server -->> HC: Обновлённый список
+HC -->> Host: Показать состав
+opt Остались другие участники
+Server -->> PC: Список оставшимся
+PC -->> Player: Обновить лобби
+end
+end
+end
+== Запуск матча ==
+Host -> HC: Начать матч
+HC -> Server: START
+Server -> Server: Проверить права хоста и число игроков
+alt В комнате только хост
+Server -->> HC: Ожидание участника
+HC -->> Host: Показать подсказку
+else Хост и хотя бы один участник в лобби
+Server -> Server: Установить статус «Матч запущен»
+Server -->> HC: Матч запущен
+HC -->> Host: Показать статус
+Server -->> PC: Матч запущен
+PC -->> Player: Показать статус
+end
+@enduml
