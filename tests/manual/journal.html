@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ПЗ7 · Журнал ручного прогона</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 20px 60px;max-width:1030px;background:#f2f5f4;color:#142d34;font:16px/1.48 "Segoe UI",sans-serif}header,nav,footer,.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}h1{font-size:clamp(23px,3vw,32px);line-height:1.2;margin:5px 0 15px}h2{font-size:22px;line-height:1.24;margin:6px 0}h3{font-size:16px;margin:12px 0 4px}p,ol{margin:5px 0 12px}ol{padding-left:22px}li{padding:2px 0}small,summary,.meta{font-weight:600;color:#486368;font-size:14px}button,select,input,textarea{font:inherit;color:inherit;padding:9px 12px;border:1px solid #aac2c3;background:white;border-radius:7px}input,textarea,select{width:100%;margin-top:5px}textarea{resize:vertical;min-height:98px}label{display:block;font-size:15px;font-weight:600;flex:1;min-width:145px}input,select,textarea{font-size:16px;font-weight:400}button,summary{cursor:pointer}button{font-weight:600}button:hover{border-color:#106a66}button:disabled{opacity:.42;cursor:default}button.active,.primary{color:white;background:#096660;border-color:#096660}button[data-state="Passed"]:before{content:'✓ '}button[data-state="Failed"]:before{content:'× '}button[data-state="Blocked"]:before{content:'– '}button[data-state="Failed"]{border-color:#b94723}nav{justify-content:flex-start;gap:6px;margin:17px 0 12px}nav button{flex:1;padding:8px;min-width:54px}details,article{background:white;border:1px solid #d6e0df;border-radius:12px;padding:15px 20px;margin-top:12px}details[open] summary{margin-bottom:10px}article{padding:22px}.expect{background:#e8f4ee;padding:12px 15px;border-left:4px solid #09806f;margin:14px 0}.expect h3{margin-top:0}footer{margin-top:14px}.record{display:grid;grid-template-columns:1fr 200px;gap:15px}#msg{color:#95320e;font-weight:600}#store{font-size:13px;font-weight:400}#version{font-family:Consolas,monospace}progress{width:100%;height:8px;accent-color:#096660}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e8a729}
+@media(max-width:640px){.record{display:block}body{padding:14px 10px}article,details{padding:14px}.row{display:block}.row label{margin-bottom:8px}}
+</style>
+<body>
+<header><div><small>ПЗ7　/　СЕТЕВОЙ ВОЕННЫЙ СИМУЛЯТОР</small><h1>Журнал ручного прогона</h1></div><button id="save" class="primary">Сохранить журнал .md</button></header>
+<div class="row"><span id="counts"></span><span id="store"></span></div><progress id="bar" max="11" value="0"></progress>
+<details id="setup"><summary>Параметры прогона · заполните перед сохранением</summary>
+<div class="row"><label>Исполнитель<input id="author" placeholder="Фамилия и инициалы"></label><label>Дата проверки<input id="day" type="date"></label><label>Номер прогона<input id="num" min="1" type="number" value="1"></label></div>
+<label>Хеш проверяемой версии игры<input id="version" value="12bc889336fd521371c94ad4ee610653dbeade4c"></label>
+<label>Окружение · сверьте со своим ПК<input id="env" value="Windows 10 Pro 22H2 x64, C# 9, .NET 9.0.8, SDK 9.0.304, 127.0.0.1, TCP 5056"></label>
+<label>ID комнат и общие примечания<input id="rooms" placeholder="Укажите ID для L01–L05 и отдельный ID для E01"></label>
+</details>
+<details><summary>Как проходить проверки в игре</summary>
+<p>Сначала согласуйте версию и порядок индивидуальной работы. Откройте MilitarySim.exe. Команды вводите в окне игры, а здесь записывайте наблюдения. Клавиша Enter подтверждает каждую строку.</p>
+<p><b>Хост.</b> В главном меню нажмите 1, введите Alpha и запишите выданный ID. В шагах он обозначен буквой R. Не запускайте второй сервер.</p>
+<p><b>Гость.</b> В новом окне нажмите 2, затем Enter вместо адреса, введите имя, снова 2 и четыре цифры R. Для каждого гостя нужно отдельное окно. L01–L05 допускают одну комнату. Для E01 создайте новую.</p>
+<p><b>Тренировка.</b> Для каждого W выберите 3 заново. Время и код указывайте одной строкой. Ждать между выстрелами нужно только в сетевом бою.</p>
+<p>Если результат совпал, выберите Passed, включая ожидаемый отказ. Расхождение – Failed, препятствие – Blocked, запуск не проводился – Not Run. Для новой версии сохраните текущий журнал, затем начните новый прогон.</p>
+</details>
+<nav id="tabs" aria-label="Выбор теста"></nav>
+<article><div id="link" class="meta"></div><h2 id="title"></h2>
+<h3>Перед началом</h3><div id="pre"></div><div id="data"></div>
+<h3>Действия в игре</h3><ol id="steps"></ol>
+<div class="expect"><h3>Ожидаемый результат</h3><div id="expected"></div></div>
+<div class="record"><label>Что показала игра<textarea id="actual" placeholder="Запишите ответ игры или причину, по которой проверку не удалось пройти."></textarea></label>
+<label>Статус<select id="status"><option>Not Run</option><option>Passed</option><option>Failed</option><option>Blocked</option></select></label></div>
+<div id="end" class="meta"></div>
+</article>
+<footer><button id="prev">← Назад</button><button id="reset">Новый прогон</button><button id="next" class="primary">Дальше →</button></footer>
+<p role="status" id="msg"></p>
+<script>
+const cases=[
+  {
+    "id": "TC-L01",
+    "title": "Создание комнаты",
+    "mod": "Сетевая сессия",
+    "link": "ФТ-02 · UC-02 · SD-02, шаги 1–5",
+    "pre": "Порт TCP 5056 свободен. Открыто главное меню.",
+    "data": "Хост Alpha, режим 1.",
+    "steps": [
+      "Выбрать 1 и ввести Alpha.",
+      "Записать полученный ID как R. Сверить роль, статус и число игроков."
+    ],
+    "exp": "ID от 1000 до 9999, статус «Ожидание», состав 1/4. Alpha отмечен как хост.",
+    "end": "Оставить окно для L02 либо ввести 0, чтобы остановить сервер."
+  },
+  {
+    "id": "TC-L02",
+    "title": "Один игрок пытается начать матч",
+    "mod": "Сетевая сессия",
+    "link": "ФТ-02 · UC-02 · SD-02, шаги 8–9, минимум для старта по ПЗ6",
+    "pre": "Комната R с одним хостом Alpha, статус «Ожидание».",
+    "data": "В комнате один человек. Команды 5 и 3.",
+    "steps": [
+      "В окне Alpha ввести 5.",
+      "Прочитать ответ, затем ввести 3 и проверить статус."
+    ],
+    "exp": "Хост видит «Дождитесь ещё одного игрока». После обновления статус «Ожидание», состав 1/4.",
+    "end": "Оставить комнату для L03 либо выйти командой 0."
+  },
+  {
+    "id": "TC-L03",
+    "title": "Неизвестный ID и повторный вход",
+    "mod": "Сетевая сессия",
+    "link": "ФТ-02 · UC-02, UC-03 · SD-02, А2 и шаги 6–7",
+    "pre": "В R только Alpha. Второе окно в главном меню.",
+    "data": "Bravo, адрес 127.0.0.1, неверный ID 0000, затем R.",
+    "steps": [
+      "Во втором окне выбрать 2, нажать Enter в поле IPv4, ввести Bravo.",
+      "Выбрать 2 и ввести 0000. В окне Alpha обновить список командой 3.",
+      "В окне Bravo снова выбрать 2 и ввести R. Сверить состав в обоих окнах."
+    ],
+    "exp": "Для 0000 показано «Сессия не найдена», у Alpha осталось 1/4. После ввода R оба видят Alpha и Bravo, 2/4.",
+    "end": "Оставить обоих для L04 либо ввести 0 сначала у Bravo, затем у Alpha."
+  },
+  {
+    "id": "TC-L04",
+    "title": "Заполнение комнаты и отказ пятому игроку",
+    "mod": "Сетевая сессия",
+    "link": "ФТ-02 · UC-02, UC-03 · SD-02, шаги 6–7 и А1",
+    "pre": "В R ожидают Alpha и Bravo. Есть три дополнительных окна с главным меню.",
+    "data": "Charlie, Delta, Echo. Для каждого адрес 127.0.0.1 и ID R.",
+    "steps": [
+      "Подключить Charlie по инструкции для гостя. Проверить состав у Alpha.",
+      "Подключить Delta. Проверить счётчик у Alpha и Delta.",
+      "Попробовать подключить Echo. Проверить ответ Echo и обновить список у Alpha командой 3."
+    ],
+    "exp": "После Charlie в комнате 3/4, после Delta 4/4. Echo видит «Сессия заполнена». В списке остались Alpha, Bravo, Charlie и Delta.",
+    "end": "Для L05 сохранить все окна, включая меню Echo. Для остановки выйти через 0 у гостей, затем у хоста."
+  },
+  {
+    "id": "TC-L05",
+    "title": "Выход до старта и повторное использование места",
+    "mod": "Сетевая сессия",
+    "link": "ФТ-02 · UC-02, UC-03 · SD-02, А3, затем шаги 6–7",
+    "pre": "В R ожидают Alpha, Bravo, Charlie, Delta. Echo подключён к серверу и находится в меню входа.",
+    "data": "Charlie вводит 4. Echo выбирает 2 и вводит R.",
+    "steps": [
+      "В окне Charlie ввести 4. Сверить списки у Alpha и Bravo без ручного обновления.",
+      "В окне Echo выбрать 2 и ввести R. Сверить состав в окнах Alpha и Echo."
+    ],
+    "exp": "Alpha и Bravo видят 3/4 без Charlie. Вход Echo разрешён. В комнате снова 4/4, вместо Charlie появился Echo.",
+    "end": "Ввести 0 в каждом гостевом окне, затем у Alpha. Закрыть лишние окна из главного меню командой 0."
+  },
+  {
+    "id": "TC-W01",
+    "title": "Два попадания после полной перезарядки",
+    "mod": "Тренировка стрельбы",
+    "link": "ФТ-06, ФТ-07 · UC-07, UC-08 · SD-03, основной поток, шаги 4–6",
+    "pre": "Главное меню. Каждый случай начинается с новой тренировки и 100 HP.",
+    "data": "Строки по очереди – «0 1», «3 1».",
+    "steps": [
+      "Выбрать 3 и проверить начальную прочность.",
+      "Ввести «0 1» и записать ответ.",
+      "Ввести «3 1» и записать ответ."
+    ],
+    "exp": "Первый выстрел снимает 50 HP, остаётся 50. На третьей секунде цель разрушена, снова открывается главное меню.",
+    "end": "Если тренировка продолжается, нажать Enter на пустой строке. Перед следующим случаем снова выбрать 3."
+  },
+  {
+    "id": "TC-W02",
+    "title": "Промах без урона",
+    "mod": "Тренировка стрельбы",
+    "link": "ФТ-06 · UC-07 · SD-03, А1",
+    "pre": "Главное меню. Каждый случай начинается с новой тренировки и 100 HP.",
+    "data": "Строки по очереди – «0 0», «2 1».",
+    "steps": [
+      "Выбрать 3 и проверить начальную прочность.",
+      "Ввести «0 0» и записать ответ.",
+      "Ввести «2 1» и записать ответ."
+    ],
+    "exp": "Показано «Промах», урон не нанесён. После попадания на второй секунде у цели 50 HP.",
+    "end": "Если тренировка продолжается, нажать Enter на пустой строке. Перед следующим случаем снова выбрать 3."
+  },
+  {
+    "id": "TC-W03",
+    "title": "Попадание в союзника",
+    "mod": "Тренировка стрельбы",
+    "link": "ФТ-06 · UC-07 · SD-03, А2",
+    "pre": "Главное меню. Каждый случай начинается с новой тренировки и 100 HP.",
+    "data": "Строки по очереди – «0 2», «2 1».",
+    "steps": [
+      "Выбрать 3 и проверить начальную прочность.",
+      "Ввести «0 2» и записать ответ.",
+      "Ввести «2 1» и записать ответ."
+    ],
+    "exp": "Появляется предупреждение «Это союзник!», урон не нанесён. После следующего попадания остаётся 50 HP.",
+    "end": "Если тренировка продолжается, нажать Enter на пустой строке. Перед следующим случаем снова выбрать 3."
+  },
+  {
+    "id": "TC-W04",
+    "title": "Выстрел до и ровно на границе перезарядки",
+    "mod": "Тренировка стрельбы",
+    "link": "ФТ-06, ФТ-07 · UC-07, UC-08 · SD-03, А3 и шаги 4–6",
+    "pre": "Главное меню. Каждый случай начинается с новой тренировки и 100 HP.",
+    "data": "Строки по очереди – «0 1», «1 1», «2 1».",
+    "steps": [
+      "Выбрать 3 и проверить начальную прочность.",
+      "Ввести «0 1» и записать ответ.",
+      "Ввести «1 1» и записать ответ.",
+      "Ввести «2 1» и записать ответ."
+    ],
+    "exp": "После первого удара остаётся 50 HP. На первой секунде показано «Орудие перезаряжается!». На второй секунде цель разрушена. Отказ не продлевает ожидание.",
+    "end": "Если тренировка продолжается, нажать Enter на пустой строке. Перед следующим случаем снова выбрать 3."
+  },
+  {
+    "id": "TC-W05",
+    "title": "Отрицательное и нулевое время",
+    "mod": "Тренировка стрельбы",
+    "link": "ФТ-06 · UC-07 · SD-03, проверка данных тренировки по ПЗ5",
+    "pre": "Главное меню. Каждый случай начинается с новой тренировки и 100 HP.",
+    "data": "Строки по очереди – «-1 1», «0 1», «1 1».",
+    "steps": [
+      "Выбрать 3 и проверить начальную прочность.",
+      "Ввести «-1 1» и записать ответ.",
+      "Ввести «0 1» и записать ответ.",
+      "Ввести «1 1» и записать ответ."
+    ],
+    "exp": "При −1 с программа просит неотрицательное время. В 0 с первое попадание оставляет 50 HP. В 1 с орудие ещё перезаряжается.",
+    "end": "Если тренировка продолжается, нажать Enter на пустой строке. Перед следующим случаем снова выбрать 3."
+  },
+  {
+    "id": "TC-E01",
+    "title": "От создания комнаты до победы и реванша",
+    "mod": "Лобби и бой",
+    "link": "ФТ-02, ФТ-06, ФТ-07 · UC-02, UC-03, UC-07, UC-08 · SD-02 и SD-03",
+    "pre": "Два окна главного меню одной версии на одном ПК. Порт 5056 свободен.",
+    "data": "Alpha и Bravo, 127.0.0.1, новый ID R. Bravo не стреляет.",
+    "steps": [
+      "В первом окне выбрать 1 и ввести Alpha. Записать R.",
+      "Во втором окне подключить Bravo по R. Убедиться, что оба видят 2/4.",
+      "У Bravo ввести 5. Проверить отказ и сохранение ожидания командой 3.",
+      "У Alpha ввести 5. Сверить статус и прочность обоих игроков в двух окнах.",
+      "У Alpha ввести 6. Сравнить прочность Bravo в обоих окнах.",
+      "Подождать 3 реальные секунды и у Alpha снова ввести 6. Сравнить победителя и остаток HP.",
+      "У Alpha нажать 5 для реванша. Сверить состояние игроков."
+    ],
+    "exp": "1–2. Одинаковый ID, состав 2/4. 3. Начать матч может только хост. 4. Матч запущен, у обоих 100 HP. 5. У Bravo 50 HP, у Alpha 100. 6. В обоих окнах у Bravo 0 HP, матч завершён, победил Alpha. 7. В новом матче снова по 100 HP.",
+    "end": "Ввести 0 у Bravo, затем у Alpha. Закрыть оба приложения командой 0 из главного меню."
+  }
+]
+, $=id=>document.getElementById(id), key='military-sim:manual7:12bc889:1';
+const fields=['author','day','version','num','env','rooms'];
+const empty=()=>cases.map(()=>({status:'Not Run',actual:''}));
+let records=empty(),i=0;
+try{const old=JSON.parse(localStorage.getItem(key));if(old&&old.records.length===cases.length){records=old.records;i=old.i;fields.forEach(k=>$(k).value=old[k]);}}catch{}
+function stats(){return ['Passed','Failed','Blocked','Not Run'].map(s=>s+' – '+records.filter(x=>x.status===s).length).join('   ·   ')}
+function remember(){
+ $('msg').textContent='';
+ try{const item={records,i};fields.forEach(k=>item[k]=$(k).value);localStorage.setItem(key,JSON.stringify(item));$('store').textContent='Черновик сохранён в этом браузере'}catch{$('store').textContent='Автосохранение недоступно. Скачайте журнал.'}
+ $('counts').textContent=stats();$('bar').value=records.filter(r=>r.status!=='Not Run').length;
+ [...$('tabs').children].forEach((btn,k)=>{btn.className=k===i?'active':'';btn.dataset.state=records[k].status;btn.setAttribute('aria-pressed',String(k===i))})
+}
+function show(k){
+ i=k;const t=cases[i];$('title').textContent=t.id+'   '+t.title;
+ for(const f of ['link','pre','data','end'])$(f).textContent=t[f];
+ $('expected').textContent=t.exp;$('steps').replaceChildren(...t.steps.map(s=>{const li=document.createElement('li');li.textContent=s;return li}));
+ $('status').value=records[i].status;$('actual').value=records[i].actual;
+ $('prev').disabled=i===0;$('next').disabled=i===cases.length-1;remember()
+}
+cases.forEach((c,k)=>{const b=document.createElement('button');b.textContent=c.id.slice(3);b.title=c.title;b.onclick=()=>show(k);$('tabs').append(b)});
+$('actual').oninput=()=>{records[i].actual=$('actual').value;remember()};
+$('status').onchange=()=>{records[i].status=$('status').value;remember()};
+fields.forEach(k=>$(k).oninput=remember);
+$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i+1);
+$('reset').onclick=()=>{if(confirm('Сначала скачайте заполненный журнал. Очистить наблюдения и начать новый прогон?')){records=empty();$('num').value=(Number($('num').value)||1)+1;$('rooms').value='';$('day').value='';show(0)}};
+const clean=s=>s.trim().replaceAll('|','&#124;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/\r?\n/g,' ');
+$('save').onclick=()=>{
+ if(!['author','day','env'].every(k=>$(k).value.trim())||!(/^[a-f0-9]{40}$/i.test($('version').value.trim()))||!(/^[1-9]\d*$/.test($('num').value))){$('setup').open=true;$('msg').textContent='Укажите исполнителя, дату, окружение, номер и полный хеш в параметрах.';$('setup').scrollIntoView();return}
+ const j=records.findIndex(x=>!x.actual.trim()&&x.status!=='Not Run');
+ if(j!==-1){show(j);$('msg').textContent='Добавьте наблюдение или причину блокировки для '+cases[j].id;$('actual').focus();return}
+ const n=$('num').value.padStart(2,'0'), v=k=>clean($(k).value);
+ const lines=['# Журнал ручного прогона '+n,'','Версия – '+v('version')+'. Дата – '+v('day')+'. Исполнитель – '+v('author')+'.','','Окружение – '+v('env')+'.','',v('rooms'),'','| ID | Ожидалось | Фактический результат или причина | Статус |','| --- | --- | --- | --- |'];
+ cases.forEach((c,k)=>lines.push('| '+[c.id,c.exp,clean(records[k].actual)||'Проверка ещё не начата',records[k].status].join(' | ')+' |'));
+ lines.push('','Всего 11. '+stats()+'.','','[План](../README.md) · [Индивидуальные тесты](../test-cases/shakhvorostov.md) · [Сквозной тест](../test-cases/e2e.md)','');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));a.download='shakhvorostov-run-'+n+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+ $('msg').textContent='Журнал отправлен в загрузки. Сверьте его перед добавлением в tests/manual/test-results/.'
+};
+show(i)
+</script></body></html>
