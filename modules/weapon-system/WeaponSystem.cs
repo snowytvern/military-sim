@@ -4,46 +4,53 @@ namespace WeaponSystemModule
 {
     public class WeaponSystem
     {
-        private float reloadTime;
+        private readonly float reloadTime;
+        private readonly int baseDamage;
         private float lastShotTime;
-        private int baseDamage;
 
-        public WeaponSystem(float reloadTime, int baseDamage)
+        public int TargetHealth { get; private set; }
+
+        public WeaponSystem(float reloadTime, int baseDamage, int targetHealth = 100)
         {
+            if (float.IsNaN(reloadTime) || float.IsInfinity(reloadTime) || reloadTime <= 0)
+                throw new ArgumentOutOfRangeException(nameof(reloadTime));
+            if (baseDamage <= 0)
+                throw new ArgumentOutOfRangeException(nameof(baseDamage));
+            if (targetHealth <= 0)
+                throw new ArgumentOutOfRangeException(nameof(targetHealth));
+
             this.reloadTime = reloadTime;
-            this.lastShotTime = -reloadTime; 
             this.baseDamage = baseDamage;
+            TargetHealth = targetHealth;
+            lastShotTime = -reloadTime; // Первый выстрел разрешён с нулевой секунды.
         }
 
-        public string TryShoot(float currentTime, bool isHit)
+        public string TryShoot(float currentTime, bool isHit, bool isAlly = false)
         {
-            if (currentTime - lastShotTime < reloadTime)
-            {
-                return "Ошибка: Орудие перезаряжается!";
-            }
+            if (float.IsNaN(currentTime) || float.IsInfinity(currentTime) || currentTime < 0)
+                return "Ошибка: введите неотрицательное время в секундах.";
+            if (currentTime < lastShotTime)
+                return "Ошибка: время раньше предыдущего выстрела.";
+            if (isAlly && !isHit)
+                return "Ошибка: промах и попадание в союзника несовместимы.";
+            if (TargetHealth == 0)
+                return "Цель уже разрушена.";
+            if (currentTime < lastShotTime + reloadTime)
+                return "Орудие перезаряжается!";
 
+            // После любого состоявшегося выстрела начинается перезарядка.
             lastShotTime = currentTime;
-
             if (!isHit)
-            {
-                return "Выстрел произведен. Промах!";
-            }
+                return "Промах! Урон не нанесён.";
+            if (isAlly)
+                return "Это союзник! Урон не нанесён.";
 
-            return "Попадание! Нанесено урона: " + baseDamage;
-        }
-    }
+            int damage = Math.Min(baseDamage, TargetHealth);
+            TargetHealth -= damage;
+            if (TargetHealth == 0)
+                return $"Попадание! Урон: {damage}. Цель разрушена.";
 
-    class Program
-    {
-        static void Main(string[] args)
-        {
-            Console.WriteLine("Тестирование модуля WeaponSystem");
-            WeaponSystem gun = new WeaponSystem(reloadTime: 2.0f, baseDamage: 50);
-
-            Console.WriteLine(gun.TryShoot(0.5f, true)); 
-            Console.WriteLine(gun.TryShoot(2.5f, false)); 
-            Console.WriteLine(gun.TryShoot(3.0f, true)); 
-            Console.WriteLine(gun.TryShoot(5.0f, true)); 
+            return $"Попадание! Урон: {damage}. Прочность цели: {TargetHealth}.";
         }
     }
 }
