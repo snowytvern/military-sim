@@ -107,3 +107,16 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# C# projects, local settings and temporary Office files
+!*.csproj
+!*.sln
+bin/
+obj/
+publish/
+~$*.docx
+~$*.xlsx
+.~lock.*#
+.idea/
+.env
+__pycache__/
